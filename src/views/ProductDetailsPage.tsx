@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "../components/AppLink";
 import Breadcrumb from "../components/Breadcrumb";
@@ -21,6 +21,15 @@ export default function ProductDetailsPage() {
   const [main, setMain] = useState<string | undefined>(undefined);
   const [activeThumb, setActiveThumb] = useState(0);
   const [activeVariant, setActiveVariant] = useState(0);
+  const galleryImage = useRef<HTMLDivElement>(null);
+
+  const selectImage = (src: string) => {
+    setMain(src);
+    const frame = galleryImage.current;
+    if (frame && window.matchMedia("(max-width: 768px)").matches && frame.getBoundingClientRect().top < 0) {
+      frame.scrollIntoView({ block: "center", behavior: "instant" });
+    }
+  };
 
   // reset when navigating to another product
   useEffect(() => {
@@ -60,12 +69,13 @@ export default function ProductDetailsPage() {
       <div className="pd__wrap">
         <div className="pd__row">
           <ProductGallery
+            mainRef={galleryImage}
             main={main ?? product.gallery[0]}
             plain={product.plain}
             gallery={product.gallery}
             activeThumb={activeThumb}
             onSelect={(src, i) => {
-              setMain(src);
+              selectImage(src);
               setActiveThumb(i);
             }}
           />
@@ -73,7 +83,7 @@ export default function ProductDetailsPage() {
             product={product}
             activeVariant={activeVariant}
             onVariant={(src, i) => {
-              setMain(src);
+              selectImage(src);
               setActiveVariant(i);
             }}
             onAddToCart={addItem}

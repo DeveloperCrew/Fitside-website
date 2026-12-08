@@ -61,11 +61,6 @@
     height: 24px;
   }
 
-  .gallery__img {
-    width: 100%;
-    height: 100%;
-  }
-
   .related {
     gap: 11px;
   }
